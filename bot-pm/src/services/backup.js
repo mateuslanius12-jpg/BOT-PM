@@ -60,6 +60,7 @@ const save = (force = false) => withLock('backup', async () => {
   const sent = await channel.send({
     content: `💾 Dados do bot — não apague. boot:${bootedAt}`,
     files: [{ attachment: packed, name: NAME }],
+    flags: 4096, // mensagem silenciosa: não gera notificação
   });
   savedVersion = version;
   for (const old of existing.filter((m) => m.id !== sent.id).slice(KEEP - 1)) await old.delete().catch(() => {});
