@@ -31,12 +31,16 @@ const value = (v) => {
   return v;
 };
 
+const changes = () => open().prepare('SELECT total_changes() AS n').get().n;
+
 function run(sql, params = []) {
   const named = {};
   const text = sql.replace(/\$(\d+)/g, (_, n) => { named[`$p${n}`] = value(params[n - 1]); return `$p${n}`; });
+  const before = changes();
   const statement = open().prepare(text);
   const rows = (Object.keys(named).length ? statement.all(named) : statement.all()).map((r) => ({ ...r }));
-  if (/^\s*(INSERT|UPDATE|DELETE)/i.test(sql)) version += 1;
+  // só conta como alteração se alguma linha mudou de fato (senão o backup seria enviado à toa)
+  if (changes() !== before) version += 1;
   return { rows };
 }
 
