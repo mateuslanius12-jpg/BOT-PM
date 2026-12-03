@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: bot-pm
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: DATA_CHANNEL_ID
+        sync: false
+      - key: TIMEZONE
+        value: America/Sao_Paulo
+      - key: NODE_VERSION
+        value: "22"
