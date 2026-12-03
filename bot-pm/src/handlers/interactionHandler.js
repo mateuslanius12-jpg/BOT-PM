@@ -1,7 +1,6 @@
 'use strict';
 const { MessageFlags } = require('discord.js');
 const commands = require('../commands');
-const config = require('../config');
 const routes = { ...require('../interactions/candidate'), ...require('../interactions/admin') };
 const { UserError } = require('../utils/errors');
 const { audit } = require('../services/audit');
@@ -17,7 +16,6 @@ async function respond(i, content) {
 async function handle(i) {
   const isCommand = i.isChatInputCommand();
   if (!isCommand && !i.isButton() && !i.isModalSubmit()) return;
-  if (i.guildId && i.guildId !== config.guildId) return;
   let name; let args = [];
   if (isCommand) name = i.commandName;
   else {
@@ -37,7 +35,7 @@ async function handle(i) {
   } catch (e) {
     if (e instanceof UserError) { await respond(i, `⚠️ ${e.message}`).catch(() => {}); return; }
     console.error(`[interação ${name}]`, e);
-    await audit(null, { guildId: config.guildId, event: 'Erro do sistema', actorId: i.user.id, details: `${name}: ${e.message}` }).catch(() => {});
+    if (i.guildId) await audit(null, { guildId: i.guildId, event: 'Erro do sistema', actorId: i.user.id, details: `${name}: ${e.message}` }).catch(() => {});
     await respond(i, '❌ Ocorreu um erro interno. Ele foi registrado; tente novamente.').catch(() => {});
   }
 }

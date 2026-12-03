@@ -1,12 +1,11 @@
 'use strict';
 require('dotenv').config();
 
-const REQUIRED = ['DISCORD_TOKEN', 'CLIENT_ID', 'GUILD_ID', 'DATA_CHANNEL_ID'];
+const REQUIRED = ['DISCORD_TOKEN', 'CLIENT_ID', 'DATA_CHANNEL_ID'];
 
 const config = {
   token: process.env.DISCORD_TOKEN,
   clientId: process.env.CLIENT_ID,
-  guildId: process.env.GUILD_ID,
   dataChannelId: process.env.DATA_CHANNEL_ID,
   dataFile: process.env.DATA_FILE || '',
   timezone: process.env.TIMEZONE || 'America/Sao_Paulo',

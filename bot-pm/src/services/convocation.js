@@ -130,13 +130,13 @@ async function failInTx(t, row, actorId, origin, reason, roleKey) {
   await enqueue(t, row.guild_id, 'dm_failed', { userId: row.discord_id, reason: origin === 'avaliacao' ? null : reason });
 }
 
-async function reviewJustification(justificationId, accept, actorId, refusalReason = null) {
+async function reviewJustification(guildId, justificationId, accept, actorId, refusalReason = null) {
   if (!accept && !String(refusalReason || '').trim()) throw new UserError('Informe o motivo da recusa.');
   return db.tx(async (t) => {
     const ref = await t.one('SELECT convocation_id FROM justifications WHERE id=$1', [justificationId]);
     if (!ref) throw new UserError('Justificativa não encontrada.');
     const row = await lockConvocation(t, ref.convocation_id);
-    if (row.guild_id === undefined) throw new UserError('Convocação inválida.');
+    if (row.guild_id !== guildId) throw new UserError('Justificativa não encontrada.');
     const j = await t.one(
       `UPDATE justifications SET status=$2, reviewed_by=$3, reviewed_at=now(), refusal_reason=$4 WHERE id=$1 AND status='PENDENTE' RETURNING *`,
       [justificationId, accept ? 'ACEITA' : 'RECUSADA', actorId, accept ? null : refusalReason.trim()]);

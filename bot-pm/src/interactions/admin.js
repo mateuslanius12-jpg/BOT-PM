@@ -51,7 +51,7 @@ module.exports = {
   async jacc(i, [id]) {
     await i.deferReply(eph);
     await requirePermission(i, 'staff');
-    await conv.reviewJustification(Number(id), true, i.user.id);
+    await conv.reviewJustification(i.guildId, Number(id), true, i.user.id);
     await i.editReply('✅ Justificativa aceita.');
     tick();
   },
@@ -62,7 +62,7 @@ module.exports = {
   async jrefm(i, [id]) {
     await i.deferReply(eph);
     await requirePermission(i, 'evaluator');
-    await conv.reviewJustification(Number(id), false, i.user.id, i.fields.getTextInputValue('reason'));
+    await conv.reviewJustification(i.guildId, Number(id), false, i.user.id, i.fields.getTextInputValue('reason'));
     await i.editReply('❌ Justificativa recusada e candidato reprovado.');
     tick();
   },

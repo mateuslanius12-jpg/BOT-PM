@@ -73,16 +73,16 @@ let ok = 0; const test = async (name, fn) => { await fn(); ok++; console.log('  
   await test('justificativa recusada: reprova, cargo, DM e bloqueio de 7 dias', async () => {
     const j = await conv.justify(c.u3.id, 1, 'u3', 'Tenho um compromisso no dia'); await drain();
     await rejects(ev.decide(G, c.u3.group_id, c.u3.id, 'APROVADO', 'av'), /justificativa pendente/);
-    await rejects(conv.reviewJustification(j.id, false, 'av', ''), /motivo/);
-    await conv.reviewJustification(j.id, false, 'av', 'Sem comprovação');
-    await rejects(conv.reviewJustification(j.id, true, 'av'), /já foi analisada/);
+    await rejects(conv.reviewJustification(G, j.id, false, 'av', ''), /motivo/);
+    await conv.reviewJustification(G, j.id, false, 'av', 'Sem comprovação');
+    await rejects(conv.reviewJustification(G, j.id, true, 'av'), /já foi analisada/);
     await drain(); assert(roles.u3.has('rF'));
     await rejects(enl.create(G, 'u3', 'Nome', '3'), /novamente em \*\*(7 dia|6 dia)/);
     await db.query("UPDATE candidates SET cooldown_until = later(-1) WHERE discord_id='u3'");
     await enl.create(G, 'u3', 'Nome', '3');
   });
   await test('justificativa aceita: encerra sem reprovar e libera novo alistamento', async () => {
-    const j = await conv.justify(c.u2.id, 1, 'u2', 'Viagem marcada na data'); await conv.reviewJustification(j.id, true, 'adm'); await drain();
+    const j = await conv.justify(c.u2.id, 1, 'u2', 'Viagem marcada na data'); await conv.reviewJustification(G, j.id, true, 'adm'); await drain();
     assert(!roles.u2.has('rC'));
     assert.match(panel()[0].body.embeds[0].data.Description, /AUSÊNCIA JUSTIFICADA[\s\S]*Viagem/);
     await enl.create(G, 'u2', 'Nome', '2');
@@ -128,8 +128,18 @@ let ok = 0; const test = async (name, fn) => { await fn(); ok++; console.log('  
     assert.strictEqual(commands.length, 10);
     const out = []; const i = { guildId: G, user: { id: 'z' }, customId: 'pm:fin:1:0', isChatInputCommand: () => false, isButton: () => true, isModalSubmit: () => false,
       inGuild: () => true, guild: { members: { fetch: async () => member('z') } }, deferUpdate: async function () { this.deferred = true; }, followUp: async (b) => out.push(b.content), reply: async (b) => out.push(b.content) };
-    require('../src/config').guildId = G;
     await handle(i); assert.match(out[0], /cargo <@&rE>/);
+  });
+  await test('vários servidores: dados, turmas e permissões separados', async () => {
+    await settings.ensureGuild('2', 'outro');
+    const other = await enl.create('2', 'u1', 'Outro', '10');
+    assert.strictEqual((await enl.list('2', null, 50, 0)).length, 1);
+    await rejects(conv.convoke(G, other.id, sched, 'adm'), /não encontrado/);
+    const x = await conv.convoke('2', other.id, sched, 'adm');
+    await rejects(ev.load(G, x.group_id), /não encontrada/);
+    const j = await conv.justify(x.id, 1, 'u1', 'Motivo detalhado aqui');
+    await rejects(conv.reviewJustification(G, j.id, true, 'adm'), /não encontrada/);
+    await db.query("DELETE FROM jobs WHERE guild_id='2'");
   });
   await test('fila e logs sem falhas', async () => {
     await drain(); await drain();

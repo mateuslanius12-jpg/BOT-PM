@@ -11,9 +11,14 @@ function keepAlive(isReady) {
   server.listen(config.port, '0.0.0.0', () => console.log(`[http] porta ${config.port}`));
   if (config.keepAliveUrl) {
     const url = `${config.keepAliveUrl.replace(/\/$/, '')}/health`;
-    setInterval(() => {
-      fetch(url, { signal: AbortSignal.timeout(20000) }).catch((e) => console.warn('[keep-alive]', e.message));
-    }, 10 * 60 * 1000).unref();
+    const ping = () => fetch(url, { signal: AbortSignal.timeout(20000) })
+      .then((r) => { if (!r.ok) console.warn(`[keep-alive] resposta HTTP ${r.status}`); })
+      .catch((e) => console.warn('[keep-alive]', e.message));
+    setTimeout(ping, 30000).unref();
+    setInterval(ping, 5 * 60 * 1000).unref();
+    console.log(`[keep-alive] ativo: ${url} a cada 5 minutos`);
+  } else {
+    console.warn('[keep-alive] sem URL pública (defina KEEP_ALIVE_URL fora do Render)');
   }
   return server;
 }

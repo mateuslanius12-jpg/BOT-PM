@@ -35,7 +35,7 @@ Tabelas internas: guilds, settings, candidates, enlistments, convocation_groups,
 4. **Bot** → ative **Server Members Intent** (obrigatório).
 5. **OAuth2 → URL Generator**: scopes `bot` e `applications.commands`; permissões *View Channels, Send Messages, Embed Links, Attach Files, Read Message History, Manage Roles*. Abra a URL e adicione ao servidor.
 6. Em **Configurações do servidor → Cargos**, arraste o cargo do bot para **acima** de Candidato, Recruta, Civil e Reprovado.
-7. No Discord, ative o Modo Desenvolvedor, clique com o direito no servidor → *Copiar ID* (`GUILD_ID`).
+7. Para usar em **vários servidores**, abra a mesma URL de convite em cada um e, em cada servidor, rode `/configurar canais`, `/configurar cargos` e `/alistamento`. Cada um tem configuração, candidatos e turmas separados. Para outras pessoas convidarem o bot, deixe **Public Bot** ativado. Um único `DATA_CHANNEL_ID` (no seu servidor principal) guarda os dados de todos; não remova o bot desse servidor. Os comandos são globais.
 
 ## 2. Canal de dados (não precisa de banco)
 1. Crie um canal de texto, por exemplo `dados-bot`, **privado** (@everyone sem *Ver canal*).
@@ -61,7 +61,6 @@ npm start
 |---|---|
 | DISCORD_TOKEN | token do bot (segredo) |
 | CLIENT_ID | Application ID |
-| GUILD_ID | ID do servidor |
 | DATA_CHANNEL_ID | ID do canal privado de dados |
 | TIMEZONE | `America/Sao_Paulo` |
 | KEEP_ALIVE_URL | opcional; no Render é detectada sozinha |
@@ -87,7 +86,7 @@ Pelo site: *Add file → Upload files* e arraste o conteúdo da pasta (mantendo 
 4. Confira nos logs: `conectado como...` e `10 comandos registrados`.
 
 ### Manter acordado
-O plano gratuito dorme após 15 minutos sem tráfego recebido. O bot abre `/health` e chama a própria URL pública a cada 10 minutos. Como garantia, crie no UptimeRobot (ou similar) um monitor HTTP para `https://SEU-APP.onrender.com/health` a cada 5 minutos: o auto-ping não consegue acordar um serviço que já dormiu ou caiu.
+O plano gratuito dorme após 15 minutos sem tráfego recebido. O bot abre `/health` e chama a própria URL pública a cada 5 minutos. Como garantia, crie no UptimeRobot (ou similar) um monitor HTTP para `https://SEU-APP.onrender.com/health` a cada 5 minutos: o auto-ping não consegue acordar um serviço que já dormiu ou caiu.
 
 Limites: 750 horas gratuitas por mês **por workspace** (um serviço 24h usa até 744). Dois serviços gratuitos ligados o mês todo estouram o limite. O Render também pode reiniciar o serviço; os dados voltam do canal de dados. Para disponibilidade garantida, use plano pago.
 
@@ -144,4 +143,4 @@ Use uma segunda conta como candidato, com DMs do servidor abertas.
 ## Problemas comuns
 - `Used disallowed intents`: ative o Server Members Intent.
 - Cargo não aplicado: hierarquia ou *Gerenciar Cargos*; veja o canal de logs. A fila tenta 6 vezes com intervalos crescentes (cerca de 16 minutos).
-- Comandos não aparecem: confira `CLIENT_ID`/`GUILD_ID` e o scope `applications.commands`.
+- Comandos não aparecem: confira `CLIENT_ID` e o scope `applications.commands`.

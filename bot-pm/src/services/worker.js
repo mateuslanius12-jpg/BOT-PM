@@ -70,30 +70,39 @@ async function recover(guildId) {
 
 let running = false;
 let again = false;
-let activeGuild = null;
+let bot = null;
+
+/** Executa fn em cada servidor; o erro de um não atrapalha os outros. */
+async function eachGuild(fn) {
+  for (const guild of bot.guilds.cache.values()) {
+    await fn(guild).catch((e) => console.error(`[worker] ${guild.name}:`, e.message));
+  }
+}
 
 async function tick() {
-  if (!activeGuild) return;
+  if (!bot) return;
   if (running) { again = true; return; }
   running = true;
   try {
     do {
       again = false;
-      await runJobs(activeGuild);
-      await flushLogs(activeGuild);
+      await eachGuild(async (g) => { await runJobs(g); await flushLogs(g); });
     } while (again);
-  } catch (e) {
-    console.error('[worker]', e.message);
   } finally {
     running = false;
   }
 }
 
-function start(guild) {
-  activeGuild = guild;
+const cleanup = async () => {
+  await db.query('DELETE FROM jobs WHERE done_at < later(-86400)');
+  await db.query('DELETE FROM logs WHERE sent_at < later(-2592000)');
+};
+
+function start(client) {
+  bot = client;
   setInterval(tick, 5000).unref();
-  setInterval(() => processNoShows(guild.id).catch((e) => console.error('[faltas]', e.message)), 60000).unref();
-  setInterval(() => db.query("DELETE FROM jobs WHERE done_at < later(-86400)").then(() => db.query('DELETE FROM logs WHERE sent_at < later(-2592000)')).catch(() => {}), 3600 * 1000).unref();
+  setInterval(() => eachGuild((g) => processNoShows(g.id)), 60000).unref();
+  setInterval(() => cleanup().catch((e) => console.error('[limpeza]', e.message)), 3600 * 1000).unref();
   tick();
 }
 
